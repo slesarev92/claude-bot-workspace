@@ -1,0 +1,10 @@
+# Personal context — NEVER commit these
+about-me.md
+continuity.md
+
+# Runtime state (if the workspace also hosts scheduler state)
+.last-brief
+
+# OS junk
+.DS_Store
+Thumbs.db

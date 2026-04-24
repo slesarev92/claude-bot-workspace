@@ -1,0 +1,15 @@
+# Continuity
+
+Rolling, compressed memory of past sessions. The agent updates this only when
+something meaningful happens (see CLAUDE.md — "Правила по continuity.md").
+Keep under 100 lines. Newest entries on top.
+
+<!--
+Example entry — delete this comment block once you start using the file:
+
+## 2026-04-24: First setup
+- set up workspace structure
+- decided to separate notes/ (structured) from inbox/ (raw)
+- open: choose tag vocabulary for notes
+
+-->

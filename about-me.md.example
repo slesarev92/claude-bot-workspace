@@ -1,0 +1,28 @@
+# About me
+
+Personal context about you. The agent reads this at the start of each new
+session. Keep it concise — under ~50 lines — and focused on what's useful
+day-to-day. Delete sections you don't need, add your own.
+
+---
+
+## Identity
+- Name: <your name>
+- Timezone: <e.g. Europe/Moscow (UTC+3)>
+- Primary language for replies: <e.g. Russian / English>
+
+## Work and role
+- What you do:
+- Current main projects:
+
+## Communication preferences
+- Tone: <e.g. direct, concise, no small talk>
+- Language for saved notes: <same as replies / different>
+- Formatting: <e.g. short bullets preferred over prose>
+
+## Recurring context
+- People, places, projects the agent should recognize by name:
+- Abbreviations and shortcuts you use:
+
+## Things NOT to do
+- <personal pet peeves the agent should respect>
