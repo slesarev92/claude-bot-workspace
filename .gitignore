@@ -1,9 +1,9 @@
-# Personal context — NEVER commit these
-about-me.md
-continuity.md
+# Personal context — NEVER commit these (anchored to repo root; docs/protocols/continuity.md is NOT user data and must not be ignored)
+/about-me.md
+/continuity.md
 
 # Runtime state (if the workspace also hosts scheduler state)
-.last-brief
+/.last-brief
 
 # OS junk
 .DS_Store
