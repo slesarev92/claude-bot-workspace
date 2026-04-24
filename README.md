@@ -27,12 +27,23 @@ Why files instead of plugins like `claude-mem` or external databases:
 ├── CLAUDE.md                 # main instructions to the agent (auto-loaded)
 ├── about-me.md               # your personal context (create from .example)
 ├── continuity.md             # rolling memory of past sessions (create from .example)
+├── docs/
+│   ├── protocols/
+│   │   ├── reminder-trigger.md   # [REMINDER_TRIGGER] handler protocol
+│   │   ├── morning-brief.md      # [MORNING_BRIEF] handler protocol
+│   │   ├── weekly-report.md      # Sunday self-report (extends morning brief)
+│   │   └── continuity.md         # rules for maintaining continuity.md
+│   ├── formats/
+│   │   └── frontmatter.md        # frontmatter schemas for all file types
+│   └── external-services.md      # curl/WebFetch quick references
 ├── notes/                    # structured notes
 ├── inbox/                    # quick thoughts to process later
 ├── reminders/                # active reminders with frontmatter
 ├── projects/                 # project folders; each may have its own CLAUDE.md
 └── journal/                  # daily entries
 ```
+
+`CLAUDE.md` stays compact (~100 lines) by pointing at `docs/` for full protocol details — the agent reads them on-demand.
 
 ## How CLAUDE.md orchestrates behavior
 
@@ -45,8 +56,8 @@ The agent recognizes four classes of user messages and routes each to a differen
 
 In addition, two **system triggers** drive scheduler-driven behavior:
 
-- `[REMINDER_TRIGGER] <path>` — wakes the agent with a path to an active reminder. The agent reads the file, formulates a natural-language reminder, sends it, then flips the frontmatter to `status: sent`. For recurring reminders it also creates the next occurrence file.
-- `[MORNING_BRIEF]` — triggers a short daily brief compiled from the journal, recent notes, pending reminders, and inbox size.
+- `[REMINDER_TRIGGER] <path>` — wakes the agent with a path to an active reminder. The agent reads the file, formulates a natural-language reminder, sends it, then flips the frontmatter to `status: sent`. For recurring reminders it also creates the next occurrence file. Full procedure: `docs/protocols/reminder-trigger.md`.
+- `[MORNING_BRIEF]` — triggers a short daily brief compiled from the journal, recent notes, pending reminders, and inbox size. On Sundays, the protocol extends it with a weekly self-report (`docs/protocols/weekly-report.md`). Full procedure: `docs/protocols/morning-brief.md`.
 
 **These triggers require an external scheduler.** No scheduler is included in this repo — you implement it as a systemd timer, cron job, or similar that scans `reminders/` once per minute and injects these trigger messages into whatever bot you use.
 
@@ -82,6 +93,28 @@ For the full experience — active reminders and morning briefs — you also nee
 - **Long-term memory** — edit `continuity.md` (the agent also updates it automatically when something meaningful happens).
 - **Project-specific rules** — create `projects/<name>/CLAUDE.md`. It overrides the top-level `CLAUDE.md` when the agent is working inside that project.
 - **Frontmatter schema** — if you change the format of notes or reminders, update the corresponding block in `CLAUDE.md` so the agent knows.
+
+## What changed in v0.2
+
+Refactor from v0.1 based on production use. The workspace is functionally equivalent but structured differently:
+
+- **`CLAUDE.md` restructured via progressive disclosure** (194 → 96 lines). The orchestrator stays short; details live in `docs/`.
+- **Protocol details moved to `docs/protocols/`** — `[REMINDER_TRIGGER]`, `[MORNING_BRIEF]`, `continuity.md` rules, and a new Sunday `weekly-report.md` are full protocols with step-by-step procedures the agent reads on demand.
+- **Frontmatter formats moved to `docs/formats/frontmatter.md`** — single source of truth for `notes/`, `inbox/`, `journal/`, and `reminders/` schemas.
+- **External services moved to `docs/external-services.md`** — curl/WebFetch quick references.
+- **Hardened instructions after real-world regressions:**
+  - Save block now explicitly instructs the agent to use the `Write` tool before confirming to the user. Without this, the agent occasionally replied "saved" without actually creating the file.
+  - "Silence during work" rule in both trigger protocols (prevents narration leaks like "reading protocol... sending" to the user).
+  - `ask_user` MCP explicitly forbidden inside `[REMINDER_TRIGGER]` (reminders are plain text, not yes/no prompts).
+
+### Migration from v0.1
+
+If you forked v0.1 and customized `CLAUDE.md`, the structure is different now — review your customizations against the new `docs/` layout. In particular:
+- Anything you added about reminder-trigger behavior belongs in `docs/protocols/reminder-trigger.md`.
+- Anything about morning brief content belongs in `docs/protocols/morning-brief.md`.
+- Frontmatter tweaks belong in `docs/formats/frontmatter.md`.
+
+The `CLAUDE.md` top-level should only point at those files, not inline the protocols.
 
 ## Credits
 
